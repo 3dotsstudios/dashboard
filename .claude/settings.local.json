@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pnpm build:*)",
+      "Bash(where:*)",
+      "Bash(npx --yes pnpm:*)",
+      "Bash(ls:*)",
+      "Bash(wc:*)",
+      "Bash(head:*)",
+      "Bash(Select-String 'grid gap|grid-cols|col-span')",
+      "Bash(powershell -NoProfile -Command:*)",
+      "Bash(node:*)"
+    ]
+  }
+}

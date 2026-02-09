@@ -1,98 +1,99 @@
 <script setup lang="ts">
-import type { Period, Range, Stat } from '~/types'
+import { useTransition } from '@vueuse/core'
+import type { KioskStats } from '~/types'
 
-const props = defineProps<{
-  period: Period
-  range: Range
-}>()
+const { data: kioskStats, refresh } = await useFetch<KioskStats>('/api/kiosk-stats')
 
-function formatCurrency(value: number): string {
-  return value.toLocaleString('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    maximumFractionDigits: 0
-  })
-}
+const { onRefresh } = useAutoRefresh()
+onRefresh(refresh)
 
-const baseStats = [{
-  title: 'Customers',
-  icon: 'i-lucide-users',
-  minValue: 400,
-  maxValue: 1000,
-  minVariation: -15,
-  maxVariation: 25
-}, {
-  title: 'Conversions',
-  icon: 'i-lucide-chart-pie',
-  minValue: 1000,
-  maxValue: 2000,
-  minVariation: -10,
-  maxVariation: 20
-}, {
-  title: 'Revenue',
-  icon: 'i-lucide-circle-dollar-sign',
-  minValue: 200000,
-  maxValue: 500000,
-  minVariation: -20,
-  maxVariation: 30,
-  formatter: formatCurrency
-}, {
-  title: 'Orders',
-  icon: 'i-lucide-shopping-cart',
-  minValue: 100,
-  maxValue: 300,
-  minVariation: -5,
-  maxVariation: 15
-}]
+const rawTotalUsers = ref(0)
+const rawRunningContainers = ref(0)
+const rawTotalSessions = ref(0)
+const rawMobileDevices = ref(0)
 
-const { data: stats } = await useAsyncData<Stat[]>('stats', async () => {
-  return baseStats.map((stat) => {
-    const value = randomInt(stat.minValue, stat.maxValue)
-    const variation = randomInt(stat.minVariation, stat.maxVariation)
+const animatedTotalUsers = useTransition(rawTotalUsers, { duration: 800 })
+const animatedRunningContainers = useTransition(rawRunningContainers, { duration: 800 })
+const animatedTotalSessions = useTransition(rawTotalSessions, { duration: 1200 })
+const animatedMobileDevices = useTransition(rawMobileDevices, { duration: 800 })
 
-    return {
-      title: stat.title,
-      icon: stat.icon,
-      value: stat.formatter ? stat.formatter(value) : value,
-      variation
-    }
-  })
-}, {
-  watch: [() => props.period, () => props.range],
-  default: () => []
-})
+watch(kioskStats, (val) => {
+  if (!val) return
+  rawTotalUsers.value = val.totalUsers
+  rawRunningContainers.value = val.runningContainers
+  rawTotalSessions.value = val.totalSessions
+  rawMobileDevices.value = val.mobileDevices
+}, { immediate: true })
+
+const stats = computed(() => [
+  {
+    title: 'Total Users',
+    icon: 'i-lucide-users',
+    value: Math.round(animatedTotalUsers.value),
+    accentFrom: '#f97316',
+    accentTo: '#fb923c',
+    delay: 'animate-fade-in-delay-1'
+  },
+  {
+    title: 'Running Containers',
+    icon: 'i-lucide-server',
+    value: Math.round(animatedRunningContainers.value),
+    accentFrom: '#22c55e',
+    accentTo: '#4ade80',
+    delay: 'animate-fade-in-delay-2'
+  },
+  {
+    title: 'Total Sessions',
+    icon: 'i-lucide-activity',
+    value: Math.round(animatedTotalSessions.value).toLocaleString(),
+    accentFrom: '#f97316',
+    accentTo: '#ea580c',
+    delay: 'animate-fade-in-delay-3'
+  },
+  {
+    title: 'Mobile Devices',
+    icon: 'i-lucide-smartphone',
+    value: Math.round(animatedMobileDevices.value),
+    accentFrom: '#a855f7',
+    accentTo: '#c084fc',
+    delay: 'animate-fade-in-delay-4'
+  }
+])
 </script>
 
 <template>
-  <UPageGrid class="lg:grid-cols-4 gap-4 sm:gap-6 lg:gap-px">
-    <UPageCard
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    <div
       v-for="(stat, index) in stats"
       :key="index"
-      :icon="stat.icon"
-      :title="stat.title"
-      to="/customers"
-      variant="subtle"
-      :ui="{
-        container: 'gap-y-1.5',
-        wrapper: 'items-start',
-        leading: 'p-2.5 rounded-full bg-primary/10 ring ring-inset ring-primary/25 flex-col',
-        title: 'font-normal text-muted text-xs uppercase'
+      class="stat-card card-accent-bottom p-5 sm:p-6 animate-fade-in"
+      :class="stat.delay"
+      :style="{
+        '--accent-from': stat.accentFrom,
+        '--accent-to': stat.accentTo
       }"
-      class="lg:rounded-none first:rounded-l-lg last:rounded-r-lg hover:z-1"
     >
-      <div class="flex items-center gap-2">
-        <span class="text-2xl font-semibold text-highlighted">
-          {{ stat.value }}
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm sm:text-base font-medium text-muted tracking-wide">
+          {{ stat.title }}
         </span>
-
-        <UBadge
-          :color="stat.variation > 0 ? 'success' : 'error'"
-          variant="subtle"
-          class="text-xs"
+        <div
+          class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center"
+          :style="{ background: `linear-gradient(135deg, ${stat.accentFrom}20, ${stat.accentTo}10)` }"
         >
-          {{ stat.variation > 0 ? '+' : '' }}{{ stat.variation }}%
-        </UBadge>
+          <UIcon
+            :name="stat.icon"
+            class="size-5 sm:size-6"
+            :style="{ color: stat.accentFrom }"
+          />
+        </div>
       </div>
-    </UPageCard>
-  </UPageGrid>
+      <span
+        class="text-[28px] sm:text-[34px] font-bold leading-none counter-value"
+        :style="{ color: stat.accentFrom }"
+      >
+        {{ stat.value }}
+      </span>
+    </div>
+  </div>
 </template>

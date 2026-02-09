@@ -1,69 +1,96 @@
 <script setup lang="ts">
-import { sub } from 'date-fns'
-import type { DropdownMenuItem } from '@nuxt/ui'
-import type { Period, Range } from '~/types'
+import { formatTimeAgo } from '@vueuse/core'
+import type { HoudiniUser } from '~/types'
 
 const { isNotificationsSlideoverOpen } = useDashboard()
+const { lastRefreshed, triggerRefresh } = useAutoRefresh()
 
-const items = [[{
-  label: 'New mail',
-  icon: 'i-lucide-send',
-  to: '/inbox'
-}, {
-  label: 'New customer',
-  icon: 'i-lucide-user-plus',
-  to: '/customers'
-}]] satisfies DropdownMenuItem[][]
+const { data: users } = await useFetch<HoudiniUser[]>('/api/houdini-users')
 
-const range = shallowRef<Range>({
-  start: sub(new Date(), { days: 14 }),
-  end: new Date()
-})
-const period = ref<Period>('daily')
+const isRefreshing = ref(false)
+
+async function onRefreshClick() {
+  isRefreshing.value = true
+  triggerRefresh()
+  setTimeout(() => {
+    isRefreshing.value = false
+  }, 1000)
+}
 </script>
 
 <template>
   <UDashboardPanel id="home">
     <template #header>
-      <UDashboardNavbar title="Home" :ui="{ right: 'gap-3' }">
+      <UDashboardNavbar :ui="{ right: 'gap-3' }">
         <template #leading>
           <UDashboardSidebarCollapse />
         </template>
 
+        <template #title>
+          <div class="flex items-center gap-2">
+            <span class="gradient-text font-bold text-lg">Houdini Live Panel</span>
+            <span class="live-dot" />
+          </div>
+        </template>
+
         <template #right>
-          <UTooltip text="Notifications" :shortcuts="['N']">
+          <div class="hidden sm:flex items-center gap-2 text-xs text-muted">
+            <UButton
+              icon="i-lucide-refresh-cw"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              square
+              :class="{ 'animate-spin': isRefreshing }"
+              @click="onRefreshClick()"
+            />
+            <span>{{ formatTimeAgo(lastRefreshed) }}</span>
+          </div>
+
+          <UTooltip
+            text="Notifications"
+            :shortcuts="['N']"
+          >
             <UButton
               color="neutral"
               variant="ghost"
               square
               @click="isNotificationsSlideoverOpen = true"
             >
-              <UChip color="error" inset>
-                <UIcon name="i-lucide-bell" class="size-5 shrink-0" />
+              <UChip
+                color="error"
+                inset
+              >
+                <UIcon
+                  name="i-lucide-bell"
+                  class="size-5 shrink-0"
+                />
               </UChip>
             </UButton>
           </UTooltip>
 
-          <UDropdownMenu :items="items">
-            <UButton icon="i-lucide-plus" size="md" class="rounded-full" />
-          </UDropdownMenu>
+          <UButton
+            label="Logout"
+            icon="i-lucide-log-out"
+            color="neutral"
+            variant="ghost"
+          />
         </template>
       </UDashboardNavbar>
-
-      <UDashboardToolbar>
-        <template #left>
-          <!-- NOTE: The `-ms-1` class is used to align with the `DashboardSidebarCollapse` button here. -->
-          <HomeDateRangePicker v-model="range" class="-ms-1" />
-
-          <HomePeriodSelect v-model="period" :range="range" />
-        </template>
-      </UDashboardToolbar>
     </template>
 
     <template #body>
-      <HomeStats :period="period" :range="range" />
-      <HomeChart :period="period" :range="range" />
-      <HomeSales :period="period" :range="range" />
+      <HomeStats />
+
+      <HomeWorldMap
+        v-if="users"
+        :users="users"
+        class="mt-6"
+      />
+
+      <HomeUserManagement class="mt-6" />
+
+      <HomeAnalytics class="mt-6" />
     </template>
   </UDashboardPanel>
 </template>

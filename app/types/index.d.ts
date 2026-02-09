@@ -1,31 +1,52 @@
 import type { AvatarProps } from '@nuxt/ui'
 
-export type UserStatus = 'subscribed' | 'unsubscribed' | 'bounced'
-export type SaleStatus = 'paid' | 'failed' | 'refunded'
+export type ContainerStatus = 'running' | 'stopped' | 'unknown'
 
-export interface User {
-  id: number
-  name: string
-  email: string
-  avatar?: AvatarProps
-  status: UserStatus
-  location: string
+export interface GeoLocation {
+  lat: number
+  lng: number
+  city: string
+  country: string
 }
 
-export interface Mail {
+export interface HoudiniUser {
   id: number
-  unread?: boolean
-  from: User
-  subject: string
-  body: string
-  date: string
+  name: string
+  sessionInfo: string
+  status: ContainerStatus
+  port: number
+  location?: GeoLocation
 }
 
-export interface Member {
-  name: string
+export interface KioskStats {
+  totalUsers: number
+  runningContainers: number
+  totalSessions: number
+  mobileDevices: number
+}
+
+export interface DeviceDistribution {
+  mobile: number
+  desktop: number
+  tablet: number
+}
+
+export interface ClickStats {
+  telegram: number
+  discord: number
+  browser: number
+}
+
+export interface RecentSession {
+  id: number
   username: string
-  role: 'member' | 'owner'
-  avatar: AvatarProps
+  timestamp: string
+}
+
+export interface AnalyticsData {
+  deviceDistribution: DeviceDistribution
+  clickStats: ClickStats
+  recentSessions: RecentSession[]
 }
 
 export interface Stat {
@@ -36,25 +57,20 @@ export interface Stat {
   formatter?: (value: number) => string
 }
 
-export interface Sale {
-  id: string
-  date: string
-  status: SaleStatus
-  email: string
-  amount: number
+export interface Member {
+  name: string
+  username: string
+  role: 'member' | 'owner'
+  avatar: AvatarProps
 }
 
 export interface Notification {
   id: number
   unread?: boolean
-  sender: User
+  sender: {
+    name: string
+    avatar?: AvatarProps
+  }
   body: string
   date: string
-}
-
-export type Period = 'daily' | 'weekly' | 'monthly'
-
-export interface Range {
-  start: Date
-  end: Date
 }

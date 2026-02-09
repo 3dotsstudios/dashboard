@@ -4,15 +4,462 @@
 @theme static {
   --font-sans: 'Public Sans', sans-serif;
 
-  --color-green-50: #EFFDF5;
-  --color-green-100: #D9FBE8;
-  --color-green-200: #B3F5D1;
-  --color-green-300: #75EDAE;
-  --color-green-400: #00DC82;
-  --color-green-500: #00C16A;
-  --color-green-600: #00A155;
-  --color-green-700: #007F45;
-  --color-green-800: #016538;
-  --color-green-900: #0A5331;
-  --color-green-950: #052E16;
+  --color-orange-50: #fff7ed;
+  --color-orange-100: #ffedd5;
+  --color-orange-200: #fed7aa;
+  --color-orange-300: #fdba74;
+  --color-orange-400: #fb923c;
+  --color-orange-500: #f97316;
+  --color-orange-600: #ea580c;
+  --color-orange-700: #c2410c;
+  --color-orange-800: #9a3412;
+  --color-orange-900: #7c2d12;
+  --color-orange-950: #431407;
+}
+
+/* ===== ANIQ UI DESIGN SYSTEM — CSS CUSTOM PROPERTIES ===== */
+:root {
+  --brand-primary: #f97316;
+  --brand-primary-light: #fb923c;
+  --brand-surface: rgba(249, 115, 22, 0.1);
+  --brand-border: rgba(249, 115, 22, 0.2);
+  --brand-glow: rgba(249, 115, 22, 0.3);
+  --brand-shadow: rgba(249, 115, 22, 0.08);
+  --brand-shadow-hover: rgba(249, 115, 22, 0.15);
+  --card-radius: 12px;
+  --card-radius-lg: 20px;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --card-radius: 20px;
+  }
+}
+
+/* ===== ANIQUI-STYLE DASHBOARD CARD ===== */
+.dash-card {
+  position: relative;
+  background: var(--ui-bg);
+  border-radius: var(--card-radius);
+  border: 1px solid var(--ui-border);
+  height: 100%;
+  transition: all 0.3s ease-in-out;
+  overflow: hidden;
+}
+
+.dash-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+  background: linear-gradient(
+    135deg,
+    rgba(249, 115, 22, 0.03) 0%,
+    transparent 50%,
+    rgba(249, 115, 22, 0.02) 100%
+  );
+}
+
+.dash-card:hover {
+  border-color: var(--brand-border);
+  box-shadow:
+    0 8px 32px var(--brand-shadow),
+    0 0 0 1px var(--brand-border);
+}
+
+.dash-card:hover::before {
+  opacity: 1;
+}
+
+/* ===== GLASS CARD (BACKDROP BLUR VARIANT) ===== */
+.glass-card {
+  position: relative;
+  background: var(--ui-bg);
+  border-radius: var(--card-radius);
+  border: 1px solid var(--ui-border);
+  height: 100%;
+  transition: all 0.3s ease-in-out;
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+
+.glass-card:hover {
+  border-color: var(--brand-border);
+  box-shadow:
+    0 8px 32px var(--brand-shadow),
+    0 0 0 1px var(--brand-border);
+}
+
+/* ===== STAT CARD ===== */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  transition: all 0.3s ease-in-out;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.03),
+    transparent
+  );
+  transform: skewX(-12deg);
+  transition: none;
+  pointer-events: none;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--brand-border);
+  box-shadow:
+    0 12px 32px var(--brand-shadow),
+    0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card:hover::after {
+  animation: shimmer 1.5s ease-in-out;
+}
+
+@keyframes shimmer {
+  0% {
+    left: -100%;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    left: 200%;
+    opacity: 0;
+  }
+}
+
+/* ===== STATUS INDICATORS ===== */
+.status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.status-dot-running {
+  background-color: #22c55e;
+  box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+  animation: pulse-glow-green 2s infinite;
+}
+
+.status-dot-stopped {
+  background-color: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.4);
+}
+
+.status-dot-unknown {
+  background-color: #6b7280;
+}
+
+@keyframes pulse-glow-green {
+  0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+}
+
+/* ===== LIVE INDICATOR ===== */
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  display: inline-block;
+  animation: pulse-glow-green 2s infinite;
+}
+
+/* ===== GRADIENT TEXT ===== */
+.gradient-text {
+  background: linear-gradient(135deg, #f97316, #fb923c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ===== PROGRESS BARS ===== */
+.progress-track {
+  height: 8px;
+  border-radius: 4px;
+  background-color: rgba(120, 113, 108, 0.12);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
+  background: linear-gradient(90deg, var(--bar-from, #f97316), var(--bar-to, #ea580c));
+  box-shadow: 0 0 8px var(--bar-from, rgba(249, 115, 22, 0.3));
+}
+
+/* ===== TERMINAL CHIP ===== */
+.terminal-chip {
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  padding: 3px 12px;
+  border-radius: 8px;
+  background-color: rgba(28, 25, 23, 0.9);
+  color: #fb923c;
+  white-space: nowrap;
+  border: 1px solid rgba(249, 115, 22, 0.15);
+  letter-spacing: 0.5px;
+}
+
+/* ===== WORLD MAP (DOT MATRIX) ===== */
+.world-map-container {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+}
+
+.world-map-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.map-dot {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  z-index: 10;
+  transition: all 0.3s ease-in-out;
+}
+
+.map-dot-running {
+  background: #f97316;
+  box-shadow: 0 0 12px rgba(249, 115, 22, 0.6);
+  animation: map-pulse-orange 2s infinite;
+}
+
+.map-dot-stopped {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+}
+
+.map-dot-unknown {
+  background: #6b7280;
+  box-shadow: 0 0 6px rgba(107, 114, 128, 0.4);
+}
+
+.map-dot:hover {
+  transform: translate(-50%, -50%) scale(1.8);
+  z-index: 20;
+}
+
+@keyframes map-pulse-orange {
+  0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.5); }
+  50% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+}
+
+.map-tooltip {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(12, 10, 9, 0.95);
+  border: 1px solid var(--brand-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  white-space: nowrap;
+  font-size: 0.75rem;
+  color: #fafaf9;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+  z-index: 30;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.map-dot:hover .map-tooltip {
+  opacity: 1;
+}
+
+/* ===== LIST TRANSITIONS ===== */
+.list-move,
+.list-enter-active,
+.list-leave-active {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.list-enter-from {
+  opacity: 0;
+  transform: translateX(-20px);
+}
+
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(20px);
+}
+
+.list-leave-active {
+  position: absolute;
+}
+
+/* ===== TIMELINE ===== */
+.timeline-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: rgba(120, 113, 108, 0.3);
+  position: absolute;
+  left: -6px;
+  top: 6px;
+  border: 2px solid var(--ui-bg);
+  transition: all 0.3s ease-in-out;
+}
+
+.timeline-dot-active {
+  background-color: #f97316;
+  box-shadow: 0 0 8px rgba(249, 115, 22, 0.5);
+}
+
+/* ===== INTERACTIVE ROW HOVER ===== */
+.user-row {
+  transition: all 0.3s ease-in-out;
+  border-left: 3px solid transparent;
+}
+
+.user-row:hover {
+  background: var(--brand-surface);
+  border-left-color: var(--brand-primary);
+}
+
+/* ===== ANIMATED COUNTER ===== */
+.counter-value {
+  font-variant-numeric: tabular-nums;
+  transition: color 0.3s;
+}
+
+/* ===== SIDEBAR BRAND ===== */
+.sidebar-brand-icon {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.35);
+  transition: all 0.3s ease-in-out;
+}
+
+.sidebar-brand-icon:hover {
+  box-shadow: 0 8px 24px rgba(249, 115, 22, 0.5);
+  transform: scale(1.08);
+}
+
+/* ===== SECTION HEADER ===== */
+.section-title {
+  position: relative;
+  display: inline-block;
+}
+
+.section-title::after {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 0;
+  width: 40px;
+  height: 2px;
+  background: linear-gradient(90deg, #f97316, transparent);
+  border-radius: 1px;
+}
+
+/* ===== FADE IN ANIMATION ===== */
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in-up 0.5s ease forwards;
+}
+
+.animate-fade-in-delay-1 { animation-delay: 0.1s; opacity: 0; }
+.animate-fade-in-delay-2 { animation-delay: 0.2s; opacity: 0; }
+.animate-fade-in-delay-3 { animation-delay: 0.3s; opacity: 0; }
+.animate-fade-in-delay-4 { animation-delay: 0.4s; opacity: 0; }
+
+/* ===== SIDEBAR SCROLLBAR ===== */
+.sidebar-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb {
+  background-color: rgba(120, 113, 108, 0.2);
+  border-radius: 2px;
+}
+
+.sidebar-scrollbar::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(120, 113, 108, 0.4);
+}
+
+/* ===== ICON BUTTON (ANIQ STYLE) ===== */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  transition: all 0.3s ease-in-out;
+}
+
+.icon-btn:hover {
+  background: var(--brand-surface);
+}
+
+/* ===== CARD ACCENT LINE ===== */
+.card-accent-bottom {
+  position: relative;
+}
+
+.card-accent-bottom::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 10%;
+  right: 10%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--brand-primary), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.card-accent-bottom:hover::after {
+  opacity: 0.4;
 }
